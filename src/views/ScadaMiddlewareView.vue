@@ -1,9 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ScadaNavbar from '../components/ScadaNavbar.vue'
-import { BASE_URL } from '../utils/base.utils'
+import { callMiddleware } from '../utils/middleware-client'
 
-const API_BASE_URL = import.meta.env.VITE_MIDDLEWARE_BASE_URL || BASE_URL
 const HISTORY_LIMIT = 10
 const AUTO_REFRESH_MS = 15000
 
@@ -139,27 +138,6 @@ const taskStatusClass = (status) => {
     default:
       return 'bg-slate-500/20 text-slate-300 border-slate-500/40'
   }
-}
-
-const callMiddleware = async (path, options = {}) => {
-  const headers = {
-    ...(options.headers || {}),
-  }
-
-  if (options.body && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json'
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers,
-    ...options,
-  })
-
-  const payload = response.status === 204 ? null : await response.json()
-  if (!response.ok || payload?.status === 'error') {
-    throw new Error(payload?.detail || payload?.message || 'Middleware request failed')
-  }
-  return payload
 }
 
 const refreshTaskSummary = async () => {
